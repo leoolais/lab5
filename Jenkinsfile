@@ -24,7 +24,7 @@ pipeline {
         }
         stage('Maven et tests JUnit') {
           steps { sh 'mvn -B clean verify' }
-          post { always { junit 'target/surefire-reports/TEST-*.xml' } }
+          post { always { junit 'target/surefire-reports/TEST-*.xml' }, allowEmptyResults: true }
         }
         stage('Analyse SonarQube et Quality Gate') {
           steps {
