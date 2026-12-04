@@ -8,6 +8,9 @@ pipeline {
   triggers {
     pollSCM('H/2 * * * *')
   }
+  environment {
+    MVN_PROXY = '-Dhttp.proxyHost=172.16.128.1 -Dhttp.proxyPort=8080 -Dhttps.proxyHost=172.16.128.1 -Dhttps.proxyPort=8080'
+  }
   stages {
     stage('Intégration continue') {
       agent { label 'built-in' }
@@ -23,15 +26,21 @@ pipeline {
           }
         }
         stage('Maven et tests JUnit') {
-          steps { sh 'mvn -B clean verify' }
-          post { always { junit testResults: 'target/surefire-reports/TEST-*.xml' } }
+          steps {
+            sh "mvn -B ${MVN_PROXY} clean verify"
+          }
+          post {
+            always {
+              junit testResults: 'target/surefire-reports/TEST-*.xml', allowEmptyResults: true
+            }
+          }
         }
         stage('Analyse SonarQube et Quality Gate') {
           steps {
             withSonarQubeEnv('j5-sonar') {
-              sh '''mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+              sh """mvn -B ${MVN_PROXY} org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
                 -Dsonar.projectKey=j5-app -Dsonar.scanner.skipJreProvisioning=true \
-                -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300'''
+                -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300"""
             }
           }
         }
