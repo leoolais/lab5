@@ -32,6 +32,7 @@ pipeline {
                   <protocol>http</protocol>
                   <host>172.16.128.1</host>
                   <port>8080</port>
+                  <nonProxyHosts>localhost|127.0.0.1|sonar</nonProxyHosts>
                 </proxy>
                 <proxy>
                   <id>https-proxy</id>
@@ -39,10 +40,11 @@ pipeline {
                   <protocol>https</protocol>
                   <host>172.16.128.1</host>
                   <port>8080</port>
+                  <nonProxyHosts>localhost|127.0.0.1|sonar</nonProxyHosts>
                 </proxy>
               </proxies>
             </settings>'''
-            sh 'mvn -B -s mvn-settings.xml -U clean verify'
+            sh 'mvn -B -s mvn-settings.xml clean verify'
           }
           post {
             always {
